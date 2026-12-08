@@ -1,0 +1,15 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="tutorial"
+version="${mod_version}"
+displayName="Tutorial"
+authors="JY12233"
+description='''
+我的世界Forge第一个开发模组
+'''
+
+[[mixins]]
+config="tutorial.mixins.json"

@@ -1,0 +1,96 @@
+plugins {
+    id 'eclipse'
+    id 'idea'
+    id 'maven-publish'
+    id 'net.minecraftforge.gradle' version '[6.0, 6.2)'
+    id 'org.parchmentmc.librarian.forgegradle' version '1.+'
+}
+
+version = '1.0.0-SNAPSHOT'
+group = 'com.JY12233.main'
+
+base {
+    archivesName = 'tutorial'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+    copyIdeResources = true
+    runs {
+        client {
+            workingDirectory project.file('run')
+            environment 'assets_root', file('D:/Coding/Minecraft/1.20.1/assets').absolutePath
+            property 'forge.logging.markers', 'registe_events'
+            property 'forge.logging.console.level', 'debug'
+            mods {
+                "tutorial" {
+                    source sourceSets.main
+                }
+            }
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.20.1-47.4.29'
+
+
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    var replaceProperties = [
+        minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
+        forge_version: forge_version, forge_version_range: forge_version_range,
+        loader_version_range: loader_version_range,
+        mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+        mod_authors: mod_authors, mod_description: mod_description,
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ["-Xlint:-removal"]
+}
+
+
+gradle.projectsEvaluated {
+
+    def removeDep = { Task t, String depName ->
+        if (t == null) return
+        t.dependsOn.removeAll { dep ->
+            (dep instanceof Task && dep.name.equalsIgnoreCase(depName)) ||
+            (dep instanceof String && dep.equalsIgnoreCase(depName))
+        }
+    }
+
+    def killDownloadAssetsFor = { String taskName ->
+        def t = tasks.findByName(taskName)
+        removeDep(t, "downloadAssets")
+    }
+
+    [
+        "prepareRuns",
+        "prepareRunClient",
+        "prepareRunClientCompile",
+        "prepareRunServer",
+        "prepareRunData",
+        "prepareRunDataCompile"
+    ].each { killDownloadAssetsFor(it) }
+
+    ["runClient", "runData", "runServer", "rundata", "runclient", "runserver"].each { killDownloadAssetsFor(it) }
+}
+
+tasks.matching { it.name.equalsIgnoreCase("downloadAssets") }.configureEach {
+    enabled = false
+}
