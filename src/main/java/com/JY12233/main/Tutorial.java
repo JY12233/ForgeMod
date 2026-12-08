@@ -9,6 +9,7 @@ import org.apache.logging.log4j.Logger;
 
 @Mod("tutorial")
 public class Tutorial {
+    public static final String MODID = "tutorial";
     private static final Logger LOGGER = LogManager.getLogger();
 
     public Tutorial() {
